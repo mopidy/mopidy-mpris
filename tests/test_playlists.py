@@ -7,11 +7,10 @@ from mopidy.models import Playlist, Track
 from mopidy.types import PlaybackState
 
 from mopidy_mpris.playlists import Playlists
+from tests import add_to_tracklist
 
 if TYPE_CHECKING:
     from mopidy.testing import DummyServer
-
-    from tests import AddToTracklist
 
 
 @pytest.fixture
@@ -36,12 +35,11 @@ def playlists(
 
 
 def test_activate_playlist_appends_tracks_to_tracklist(
-    add_to_tracklist: AddToTracklist,
     server: DummyServer,
     playlists: Playlists,
     dummy_playlists: dict[str, Playlist],
 ) -> None:
-    add_to_tracklist(Track(uri="dummy:old-a"), Track(uri="dummy:old-b"))
+    add_to_tracklist(server, Track(uri="dummy:old-a"), Track(uri="dummy:old-b"))
     assert server.core.tracklist.get_length().get() == 2
 
     pl = dummy_playlists["baz"]
