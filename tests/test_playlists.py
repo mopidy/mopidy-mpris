@@ -9,44 +9,40 @@ from mopidy.types import PlaybackState
 from mopidy_mpris.playlists import Playlists
 
 if TYPE_CHECKING:
-    from mopidy.backend import BackendProxy
-    from mopidy.config import Config
-    from mopidy.core import CoreProxy
+    from mopidy.testing import DummyServer
 
     from tests import AddToTracklist
 
 
 @pytest.fixture
-def dummy_playlists(core: CoreProxy) -> dict[str, Playlist]:
+def dummy_playlists(server: DummyServer) -> dict[str, Playlist]:
     result = {}
 
     for name, lm in [("foo", 3000000), ("bar", 2000000), ("baz", 1000000)]:
-        pl = core.playlists.create(name).get()
+        pl = server.core.playlists.create(name).get()
         assert pl
         pl = pl.replace(last_modified=lm)
-        result[name] = core.playlists.save(pl).get()
+        result[name] = server.core.playlists.save(pl).get()
 
     return result
 
 
 @pytest.fixture
 def playlists(
-    config: Config,
-    core: CoreProxy,
+    server: DummyServer,
     dummy_playlists: dict[str, Playlist],
 ) -> Playlists:
-    return Playlists(config, core)
+    return Playlists(server.config, server.core)
 
 
 def test_activate_playlist_appends_tracks_to_tracklist(
     add_to_tracklist: AddToTracklist,
-    backend: BackendProxy,
-    core: CoreProxy,
+    server: DummyServer,
     playlists: Playlists,
     dummy_playlists: dict[str, Playlist],
 ) -> None:
     add_to_tracklist(Track(uri="dummy:old-a"), Track(uri="dummy:old-b"))
-    assert core.tracklist.get_length().get() == 2
+    assert server.core.tracklist.get_length().get() == 2
 
     pl = dummy_playlists["baz"]
     pl = pl.replace(
@@ -56,47 +52,44 @@ def test_activate_playlist_appends_tracks_to_tracklist(
             Track(uri="dummy:baz-c"),
         ]
     )
-    pl = core.playlists.save(pl).get()
-    backend.library.dummy_library = [
-        *backend.library.dummy_library.get(),
-        *pl.tracks,
-    ]
+    pl = server.core.playlists.save(pl).get()
+    server.backend.add_tracks(*pl.tracks).get()
     playlist_id = playlists.GetPlaylists(0, 100, "User", False)[2][0]
 
     playlists.ActivatePlaylist(playlist_id)
 
-    assert core.tracklist.get_length().get() == 5
-    assert core.playback.get_state().get() == PlaybackState.PLAYING
-    assert core.playback.get_current_track().get() == pl.tracks[0]
+    assert server.core.tracklist.get_length().get() == 5
+    assert server.core.playback.get_state().get() == PlaybackState.PLAYING
+    assert server.core.playback.get_current_track().get() == pl.tracks[0]
 
 
 def test_activate_playlist_with_tracks_not_in_library_is_harmless(
-    core: CoreProxy,
+    server: DummyServer,
     playlists: Playlists,
     dummy_playlists: dict[str, Playlist],
 ) -> None:
     pl = dummy_playlists["baz"]
     pl = pl.replace(tracks=[Track(uri="dummy:baz-a")])
-    core.playlists.save(pl).get()
+    server.core.playlists.save(pl).get()
     playlist_id = playlists.GetPlaylists(0, 100, "User", False)[2][0]
 
     playlists.ActivatePlaylist(playlist_id)
 
-    assert core.tracklist.get_length().get() == 0
-    assert core.playback.get_state().get() == PlaybackState.STOPPED
+    assert server.core.tracklist.get_length().get() == 0
+    assert server.core.playback.get_state().get() == PlaybackState.STOPPED
 
 
 def test_activate_empty_playlist_is_harmless(
-    core: CoreProxy, playlists: Playlists
+    server: DummyServer, playlists: Playlists
 ) -> None:
-    assert core.tracklist.get_length().get() == 0
+    assert server.core.tracklist.get_length().get() == 0
     playlist_id = playlists.GetPlaylists(0, 100, "User", False)[2][0]
 
     playlists.ActivatePlaylist(playlist_id)
 
-    assert core.tracklist.get_length().get() == 0
-    assert core.playback.get_state().get() == PlaybackState.STOPPED
-    assert core.playback.get_current_track().get() is None
+    assert server.core.tracklist.get_length().get() == 0
+    assert server.core.playback.get_state().get() == PlaybackState.STOPPED
+    assert server.core.playback.get_current_track().get() is None
 
 
 def test_get_playlists_in_alphabetical_order(playlists: Playlists) -> None:

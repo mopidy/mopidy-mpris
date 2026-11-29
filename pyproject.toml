@@ -87,9 +87,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/dummy_*.py" = [
-    "ANN", # flake8-annotations
-]
 "tests/*" = [
     "ARG",     # flake8-unused-arguments
     "D",       # pydocstyle
