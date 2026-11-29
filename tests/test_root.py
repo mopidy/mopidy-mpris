@@ -54,7 +54,7 @@ def test_identify_is_mopidy(root: Root):
     assert root.Identity == "Mopidy"
 
 
-def test_desktop_entry_is_blank(root, config):
+def test_desktop_entry_is_blank(root: Root, config: Config):
     assert root.DesktopEntry == ""
 
 

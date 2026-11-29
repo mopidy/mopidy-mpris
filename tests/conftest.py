@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
     from mopidy.audio import AudioProxy
     from mopidy.backend import BackendProxy
+    from mopidy.config import Config
     from mopidy.core import CoreProxy
     from mopidy.mixer import MixerProxy
     from mopidy.models import TlTrack, Track
@@ -34,7 +35,7 @@ def audio() -> Generator[AudioProxy]:
 
 
 @pytest.fixture
-def backend(audio) -> Generator[BackendProxy]:
+def backend(audio: AudioProxy) -> Generator[BackendProxy]:
     actor = cast("BackendProxy", dummy_backend.create_proxy(audio=audio))
     yield actor
     actor.stop()
@@ -48,7 +49,9 @@ def mixer() -> Generator[MixerProxy]:
 
 
 @pytest.fixture
-def core(config, backend, mixer, audio) -> Generator[CoreProxy]:
+def core(
+    config: Config, backend: BackendProxy, mixer: MixerProxy, audio: AudioProxy
+) -> Generator[CoreProxy]:
     actor = cast(
         "CoreProxy",
         Core.start(

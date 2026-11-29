@@ -100,6 +100,7 @@ ignore = [
     "ANN",     # flake8-annotations
     "ARG",     # flake8-unused-arguments
     "D",       # pydocstyle
+    "FBT001",  # boolean-type-hint-positional-argument
     "FBT003",  # boolean-positional-value-in-call -- TODO
     "PLR2004", # magic-value-comparison
     "S101",    # assert
