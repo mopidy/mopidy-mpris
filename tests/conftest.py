@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture
-def config():
+def config() -> dict[str, dict[str, int]]:
     return {
         "core": {"max_tracklist_length": 10000},
     }

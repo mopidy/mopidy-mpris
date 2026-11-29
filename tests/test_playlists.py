@@ -44,7 +44,7 @@ def test_activate_playlist_appends_tracks_to_tracklist(
     core: CoreProxy,
     playlists: Playlists,
     dummy_playlists: dict[str, Playlist],
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:old-a"), Track(uri="dummy:old-b"))
     assert core.tracklist.get_length().get() == 2
 
@@ -74,7 +74,7 @@ def test_activate_playlist_with_tracks_not_in_library_is_harmless(
     core: CoreProxy,
     playlists: Playlists,
     dummy_playlists: dict[str, Playlist],
-):
+) -> None:
     pl = dummy_playlists["baz"]
     pl = pl.replace(tracks=[Track(uri="dummy:baz-a")])
     core.playlists.save(pl).get()
@@ -86,7 +86,9 @@ def test_activate_playlist_with_tracks_not_in_library_is_harmless(
     assert core.playback.get_state().get() == PlaybackState.STOPPED
 
 
-def test_activate_empty_playlist_is_harmless(core: CoreProxy, playlists: Playlists):
+def test_activate_empty_playlist_is_harmless(
+    core: CoreProxy, playlists: Playlists
+) -> None:
     assert core.tracklist.get_length().get() == 0
     playlist_id = playlists.GetPlaylists(0, 100, "User", False)[2][0]
 
@@ -97,7 +99,7 @@ def test_activate_empty_playlist_is_harmless(core: CoreProxy, playlists: Playlis
     assert core.playback.get_current_track().get() is None
 
 
-def test_get_playlists_in_alphabetical_order(playlists: Playlists):
+def test_get_playlists_in_alphabetical_order(playlists: Playlists) -> None:
     result = playlists.GetPlaylists(0, 100, "Alphabetical", False)
 
     assert result == [
@@ -107,7 +109,7 @@ def test_get_playlists_in_alphabetical_order(playlists: Playlists):
     ]
 
 
-def test_get_playlists_in_reverse_alphabetical_order(playlists: Playlists):
+def test_get_playlists_in_reverse_alphabetical_order(playlists: Playlists) -> None:
     result = playlists.GetPlaylists(0, 100, "Alphabetical", True)
 
     assert len(result) == 3
@@ -116,7 +118,7 @@ def test_get_playlists_in_reverse_alphabetical_order(playlists: Playlists):
     assert result[2][1] == "bar"
 
 
-def test_get_playlists_in_user_order(playlists: Playlists):
+def test_get_playlists_in_user_order(playlists: Playlists) -> None:
     result = playlists.GetPlaylists(0, 100, "User", False)
 
     assert len(result) == 3
@@ -125,7 +127,7 @@ def test_get_playlists_in_user_order(playlists: Playlists):
     assert result[2][1] == "baz"
 
 
-def test_get_playlists_in_reverse_user_order(playlists: Playlists):
+def test_get_playlists_in_reverse_user_order(playlists: Playlists) -> None:
     result = playlists.GetPlaylists(0, 100, "User", True)
 
     assert len(result) == 3
@@ -134,7 +136,7 @@ def test_get_playlists_in_reverse_user_order(playlists: Playlists):
     assert result[2][1] == "foo"
 
 
-def test_get_playlists_slice_on_start_of_list(playlists: Playlists):
+def test_get_playlists_slice_on_start_of_list(playlists: Playlists) -> None:
     result = playlists.GetPlaylists(0, 2, "User", False)
 
     assert len(result) == 2
@@ -142,18 +144,18 @@ def test_get_playlists_slice_on_start_of_list(playlists: Playlists):
     assert result[1][1] == "bar"
 
 
-def test_get_playlists_slice_later_in_list(playlists: Playlists):
+def test_get_playlists_slice_later_in_list(playlists: Playlists) -> None:
     result = playlists.GetPlaylists(2, 2, "User", False)
 
     assert len(result) == 1
     assert result[0][1] == "baz"
 
 
-def test_get_playlist_count_returns_number_of_playlists(playlists: Playlists):
+def test_get_playlist_count_returns_number_of_playlists(playlists: Playlists) -> None:
     assert playlists.PlaylistCount == 3
 
 
-def test_get_orderings_includes_alpha_modified_and_user(playlists: Playlists):
+def test_get_orderings_includes_alpha_modified_and_user(playlists: Playlists) -> None:
     result = playlists.Orderings
 
     assert "Alphabetical" in result
@@ -163,7 +165,7 @@ def test_get_orderings_includes_alpha_modified_and_user(playlists: Playlists):
     assert "User" in result
 
 
-def test_get_active_playlist_does_not_return_a_playlist(playlists: Playlists):
+def test_get_active_playlist_does_not_return_a_playlist(playlists: Playlists) -> None:
     result = playlists.ActivePlaylist
 
     valid, playlist = result
