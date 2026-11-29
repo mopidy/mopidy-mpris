@@ -4,7 +4,7 @@ from mopidy_mpris import Extension
 from mopidy_mpris import frontend as frontend_lib
 
 
-def test_get_default_config():
+def test_get_default_config() -> None:
     ext = Extension()
 
     config = ext.get_default_config()
@@ -14,7 +14,7 @@ def test_get_default_config():
     assert "bus_type = session" in config
 
 
-def test_get_config_schema():
+def test_get_config_schema() -> None:
     ext = Extension()
 
     schema = ext.get_config_schema()
@@ -23,7 +23,7 @@ def test_get_config_schema():
     assert "bus_type" in schema
 
 
-def test_get_frontend_classes():
+def test_get_frontend_classes() -> None:
     ext = Extension()
     registry = mock.Mock()
 

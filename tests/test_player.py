@@ -37,7 +37,7 @@ def test_get_playback_status(
     player: Player,
     state: PlaybackState,
     expected: str,
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"))
     if state != STOPPED:
         core.playback.play().get()
@@ -58,7 +58,7 @@ def test_get_playback_status(
 )
 def test_get_loop_status(
     core: CoreProxy, player: Player, repeat: bool, single: bool, expected: str
-):
+) -> None:
     core.tracklist.set_repeat(repeat)
     core.tracklist.set_single(single)
 
@@ -75,7 +75,7 @@ def test_set_loop_status(
     status: str,
     expected_repeat: bool,
     expected_single: bool,
-):
+) -> None:
     player.LoopStatus = status
 
     assert core.tracklist.get_repeat().get() is expected_repeat
@@ -84,7 +84,7 @@ def test_set_loop_status(
 
 def test_set_loop_status_is_ignored_if_can_control_is_false(
     core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     core.tracklist.set_repeat(True)
     core.tracklist.set_single(True)
@@ -95,17 +95,17 @@ def test_set_loop_status_is_ignored_if_can_control_is_false(
     assert core.tracklist.get_single().get() is True
 
 
-def test_get_rate_is_greater_or_equal_than_minimum_rate(player: Player):
+def test_get_rate_is_greater_or_equal_than_minimum_rate(player: Player) -> None:
     assert player.Rate >= player.MinimumRate
 
 
-def test_get_rate_is_less_or_equal_than_maximum_rate(player: Player):
+def test_get_rate_is_less_or_equal_than_maximum_rate(player: Player) -> None:
     assert player.Rate <= player.MaximumRate
 
 
 def test_set_rate_to_zero_pauses_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     assert core.playback.get_state().get() == PLAYING
@@ -117,7 +117,7 @@ def test_set_rate_to_zero_pauses_playback(
 
 def test_set_rate_is_ignored_if_can_control_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -129,14 +129,14 @@ def test_set_rate_is_ignored_if_can_control_is_false(
 
 
 @pytest.mark.parametrize("random", [True, False])
-def test_get_shuffle(core: CoreProxy, player: Player, random: bool):
+def test_get_shuffle(core: CoreProxy, player: Player, random: bool) -> None:
     core.tracklist.set_random(random)
 
     assert player.Shuffle is random
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_set_shuffle(core: CoreProxy, player: Player, value: bool):
+def test_set_shuffle(core: CoreProxy, player: Player, value: bool) -> None:
     core.tracklist.set_random(not value)
     assert core.tracklist.get_random().get() is not value
 
@@ -147,7 +147,7 @@ def test_set_shuffle(core: CoreProxy, player: Player, value: bool):
 
 def test_set_shuffle_is_ignored_if_can_control_is_false(
     core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     core.tracklist.set_random(False)
 
@@ -156,13 +156,13 @@ def test_set_shuffle_is_ignored_if_can_control_is_false(
     assert core.tracklist.get_random().get() is False
 
 
-def test_get_metadata_is_empty_when_no_current_track(player: Player):
+def test_get_metadata_is_empty_when_no_current_track(player: Player) -> None:
     assert player.Metadata == {}
 
 
 def test_get_metadata(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(
         Track(
             uri="dummy:a",
@@ -189,7 +189,7 @@ def test_get_metadata(
 
 def test_get_metadata_prefers_stream_title_over_track_name(
     add_to_tracklist: AddToTracklist, audio: AudioProxy, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", name="Track name"))
     core.playback.play().get()
 
@@ -212,7 +212,7 @@ def test_get_metadata_use_library_image_as_art_url(
     backend: BackendProxy,
     core: CoreProxy,
     player: Player,
-):
+) -> None:
     backend.library.dummy_get_images_result = {
         "dummy:a": [
             Image(uri="http://example.com/small.jpg", width=100, height=100),
@@ -230,7 +230,7 @@ def test_get_metadata_use_library_image_as_art_url(
 
 def test_get_metadata_has_disc_number_in_album(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", disc_no=2))
     core.playback.play().get()
 
@@ -239,7 +239,7 @@ def test_get_metadata_has_disc_number_in_album(
 
 def test_get_metadata_has_track_number_in_album(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", track_no=7))
     core.playback.play().get()
 
@@ -248,7 +248,7 @@ def test_get_metadata_has_track_number_in_album(
 
 def test_get_volume_should_return_volume_between_zero_and_one(
     core: CoreProxy, player: Player
-):
+) -> None:
     # dummy_mixer starts out with None as the volume
     assert player.Volume == 0
 
@@ -262,7 +262,7 @@ def test_get_volume_should_return_volume_between_zero_and_one(
     assert player.Volume == 1
 
 
-def test_get_volume_should_return_0_if_muted(core: CoreProxy, player: Player):
+def test_get_volume_should_return_0_if_muted(core: CoreProxy, player: Player) -> None:
     assert player.Volume == 0
 
     core.mixer.set_volume(100)
@@ -279,7 +279,9 @@ def test_get_volume_should_return_0_if_muted(core: CoreProxy, player: Player):
     ("volume", "expected"),
     [(-1.0, 0), (0, 0), (0.5, 50), (1.0, 100), (2.0, 100)],
 )
-def test_set_volume(core: CoreProxy, player: Player, volume: float, expected: int):
+def test_set_volume(
+    core: CoreProxy, player: Player, volume: float, expected: int
+) -> None:
     player.Volume = volume
 
     assert core.mixer.get_volume().get() == expected
@@ -287,7 +289,7 @@ def test_set_volume(core: CoreProxy, player: Player, volume: float, expected: in
 
 def test_set_volume_to_not_a_number_does_not_change_volume(
     core: CoreProxy, player: Player
-):
+) -> None:
     core.mixer.set_volume(10).get()
 
     player.Volume = None
@@ -295,7 +297,9 @@ def test_set_volume_to_not_a_number_does_not_change_volume(
     assert core.mixer.get_volume().get() == 10
 
 
-def test_set_volume_is_ignored_if_can_control_is_false(core: CoreProxy, player: Player):
+def test_set_volume_is_ignored_if_can_control_is_false(
+    core: CoreProxy, player: Player
+) -> None:
     player._CanControl = False
     core.mixer.set_volume(0)
 
@@ -304,7 +308,9 @@ def test_set_volume_is_ignored_if_can_control_is_false(core: CoreProxy, player: 
     assert core.mixer.get_volume().get() == 0
 
 
-def test_set_volume_to_positive_value_unmutes_if_muted(core: CoreProxy, player: Player):
+def test_set_volume_to_positive_value_unmutes_if_muted(
+    core: CoreProxy, player: Player
+) -> None:
     core.mixer.set_volume(10).get()
     core.mixer.set_mute(True).get()
 
@@ -314,7 +320,9 @@ def test_set_volume_to_positive_value_unmutes_if_muted(core: CoreProxy, player: 
     assert core.mixer.get_mute().get() is False
 
 
-def test_set_volume_to_zero_does_not_unmute_if_muted(core: CoreProxy, player: Player):
+def test_set_volume_to_zero_does_not_unmute_if_muted(
+    core: CoreProxy, player: Player
+) -> None:
     core.mixer.set_volume(10).get()
     core.mixer.set_mute(True).get()
 
@@ -326,7 +334,7 @@ def test_set_volume_to_zero_does_not_unmute_if_muted(core: CoreProxy, player: Pl
 
 def test_get_position_returns_time_position_in_microseconds(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
     core.playback.seek(10000).get()
@@ -337,24 +345,24 @@ def test_get_position_returns_time_position_in_microseconds(
     assert result_in_milliseconds >= 10000
 
 
-def test_get_position_when_no_current_track_should_be_zero(player: Player):
+def test_get_position_when_no_current_track_should_be_zero(player: Player) -> None:
     result_in_microseconds = player.Position
 
     result_in_milliseconds = result_in_microseconds // 1000
     assert result_in_milliseconds == 0
 
 
-def test_get_minimum_rate_is_one_or_less(player: Player):
+def test_get_minimum_rate_is_one_or_less(player: Player) -> None:
     assert player.MinimumRate <= 1.0
 
 
-def test_get_maximum_rate_is_one_or_more(player: Player):
+def test_get_maximum_rate_is_one_or_more(player: Player) -> None:
     assert player.MaximumRate >= 1.0
 
 
 def test_can_go_next_is_true_if_can_control_and_other_next_track(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -364,7 +372,7 @@ def test_can_go_next_is_true_if_can_control_and_other_next_track(
 
 def test_can_go_next_is_false_if_next_track_is_the_same(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"))
     core.tracklist.set_repeat(True)
@@ -375,7 +383,7 @@ def test_can_go_next_is_false_if_next_track_is_the_same(
 
 def test_can_go_next_is_false_if_can_control_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -385,7 +393,7 @@ def test_can_go_next_is_false_if_can_control_is_false(
 
 def test_can_go_previous_is_true_if_can_control_and_previous_track(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -396,7 +404,7 @@ def test_can_go_previous_is_true_if_can_control_and_previous_track(
 
 def test_can_go_previous_is_false_if_previous_track_is_the_same(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"))
     core.tracklist.set_repeat(True)
@@ -407,7 +415,7 @@ def test_can_go_previous_is_false_if_previous_track_is_the_same(
 
 def test_can_go_previous_is_false_if_can_control_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -418,7 +426,7 @@ def test_can_go_previous_is_false_if_can_control_is_false(
 
 def test_can_play_is_true_if_can_control_and_current_track(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"))
     core.playback.play().get()
@@ -427,14 +435,16 @@ def test_can_play_is_true_if_can_control_and_current_track(
     assert player.CanPlay
 
 
-def test_can_play_is_false_if_no_current_track(core: CoreProxy, player: Player):
+def test_can_play_is_false_if_no_current_track(core: CoreProxy, player: Player) -> None:
     player._CanControl = True
     assert not core.playback.get_current_track().get()
 
     assert not player.CanPlay
 
 
-def test_can_play_if_false_if_can_control_is_false(core: CoreProxy, player: Player):
+def test_can_play_if_false_if_can_control_is_false(
+    core: CoreProxy, player: Player
+) -> None:
     player._CanControl = False
 
     assert not player.CanPlay
@@ -442,38 +452,44 @@ def test_can_play_if_false_if_can_control_is_false(core: CoreProxy, player: Play
 
 def test_can_pause_is_true_if_can_control_and_track_can_be_paused(
     core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = True
 
     assert player.CanPause
 
 
-def test_can_pause_if_false_if_can_control_is_false(core: CoreProxy, player: Player):
+def test_can_pause_if_false_if_can_control_is_false(
+    core: CoreProxy, player: Player
+) -> None:
     player._CanControl = False
 
     assert not player.CanPause
 
 
-def test_can_seek_is_true_if_can_control_is_true(core: CoreProxy, player: Player):
+def test_can_seek_is_true_if_can_control_is_true(
+    core: CoreProxy, player: Player
+) -> None:
     player._CanControl = True
 
     assert player.CanSeek
 
 
-def test_can_seek_is_false_if_can_control_is_false(core: CoreProxy, player: Player):
+def test_can_seek_is_false_if_can_control_is_false(
+    core: CoreProxy, player: Player
+) -> None:
     player._CanControl = False
     result = player.CanSeek
     assert not result
 
 
-def test_can_control_is_true(core: CoreProxy, player: Player):
+def test_can_control_is_true(core: CoreProxy, player: Player) -> None:
     result = player.CanControl
     assert result
 
 
 def test_next_is_ignored_if_can_go_next_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     assert not player.CanGoNext
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
@@ -487,7 +503,7 @@ def test_next_is_ignored_if_can_go_next_is_false(
 
 def test_next_when_playing_skips_to_next_track_and_keep_playing(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     assert core.playback.get_current_track().get().uri == "dummy:a"
@@ -501,7 +517,7 @@ def test_next_when_playing_skips_to_next_track_and_keep_playing(
 
 def test_next_when_at_end_of_list_should_stop_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.next().get()
@@ -513,7 +529,7 @@ def test_next_when_at_end_of_list_should_stop_playback(
 
 def test_next_when_paused_should_skip_to_next_track_and_stay_paused(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.pause().get()
@@ -526,7 +542,7 @@ def test_next_when_paused_should_skip_to_next_track_and_stay_paused(
 
 def test_next_when_stopped_skips_to_next_track_and_stay_stopped(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.stop()
@@ -539,7 +555,7 @@ def test_next_when_stopped_skips_to_next_track_and_stay_stopped(
 
 def test_previous_is_ignored_if_can_go_previous_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     assert not player.CanGoPrevious
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
@@ -554,7 +570,7 @@ def test_previous_is_ignored_if_can_go_previous_is_false(
 
 def test_previous_when_playing_skips_to_prev_track_and_keep_playing(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.next().get()
@@ -569,7 +585,7 @@ def test_previous_when_playing_skips_to_prev_track_and_keep_playing(
 
 def test_previous_when_at_start_of_list_should_stop_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     assert core.playback.get_current_track().get().uri == "dummy:a"
@@ -582,7 +598,7 @@ def test_previous_when_at_start_of_list_should_stop_playback(
 
 def test_previous_when_paused_skips_to_previous_track_and_pause(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.next().get()
@@ -598,7 +614,7 @@ def test_previous_when_paused_skips_to_previous_track_and_pause(
 
 def test_previous_when_stopped_skips_to_previous_track_and_stops(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.next().get()
@@ -614,7 +630,7 @@ def test_previous_when_stopped_skips_to_previous_track_and_stops(
 
 def test_pause_is_ignored_if_can_pause_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     assert not player.CanPause
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
@@ -628,7 +644,7 @@ def test_pause_is_ignored_if_can_pause_is_false(
 
 def test_pause_when_playing_should_pause_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     assert core.playback.get_state().get() == PLAYING
@@ -640,7 +656,7 @@ def test_pause_when_playing_should_pause_playback(
 
 def test_pause_when_paused_has_no_effect(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.pause().get()
@@ -653,7 +669,7 @@ def test_pause_when_paused_has_no_effect(
 
 def test_playpause_is_ignored_if_can_pause_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     assert not player.CanPause
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
@@ -667,7 +683,7 @@ def test_playpause_is_ignored_if_can_pause_is_false(
 
 def test_playpause_when_playing_should_pause_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     assert core.playback.get_state().get() == PLAYING
@@ -679,7 +695,7 @@ def test_playpause_when_playing_should_pause_playback(
 
 def test_playpause_when_paused_should_resume_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.pause().get()
@@ -697,7 +713,7 @@ def test_playpause_when_paused_should_resume_playback(
 
 def test_playpause_when_stopped_should_start_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     assert core.playback.get_state().get() == STOPPED
 
@@ -708,7 +724,7 @@ def test_playpause_when_stopped_should_start_playback(
 
 def test_stop_is_ignored_if_can_control_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -721,7 +737,7 @@ def test_stop_is_ignored_if_can_control_is_false(
 
 def test_stop_when_playing_should_stop_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     assert core.playback.get_state().get() == PLAYING
@@ -733,7 +749,7 @@ def test_stop_when_playing_should_stop_playback(
 
 def test_stop_when_paused_should_stop_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.pause().get()
@@ -746,7 +762,7 @@ def test_stop_when_paused_should_stop_playback(
 
 def test_play_is_ignored_if_can_play_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     assert not player.CanPlay
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
@@ -759,7 +775,7 @@ def test_play_is_ignored_if_can_play_is_false(
 
 def test_play_when_stopped_starts_playback(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     assert core.playback.get_state().get() == STOPPED
 
@@ -770,7 +786,7 @@ def test_play_when_stopped_starts_playback(
 
 def test_play_after_pause_resumes_from_same_position(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
 
@@ -790,7 +806,9 @@ def test_play_after_pause_resumes_from_same_position(
     assert after_pause >= at_pause
 
 
-def test_play_when_there_is_no_track_has_no_effect(core: CoreProxy, player: Player):
+def test_play_when_there_is_no_track_has_no_effect(
+    core: CoreProxy, player: Player
+) -> None:
     core.tracklist.clear()
     assert core.playback.get_state().get() == STOPPED
 
@@ -801,7 +819,7 @@ def test_play_when_there_is_no_track_has_no_effect(core: CoreProxy, player: Play
 
 def test_seek_is_ignored_if_can_seek_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     assert not player.CanSeek
     add_to_tracklist(Track(uri="dummy:a", length=40000))
@@ -822,7 +840,7 @@ def test_seek_is_ignored_if_can_seek_is_false(
 
 def test_seek_seeks_given_microseconds_forward_in_the_current_track(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
 
@@ -842,7 +860,7 @@ def test_seek_seeks_given_microseconds_forward_in_the_current_track(
 
 def test_seek_seeks_given_microseconds_backward_if_negative(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
     core.playback.seek(20000).get()
@@ -864,7 +882,7 @@ def test_seek_seeks_given_microseconds_backward_if_negative(
 
 def test_seek_seeks_to_start_of_track_if_new_position_is_negative(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
     core.playback.seek(20000).get()
@@ -887,7 +905,7 @@ def test_seek_seeks_to_start_of_track_if_new_position_is_negative(
 
 def test_seek_skips_to_next_track_if_new_position_gt_track_length(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000), Track(uri="dummy:b"))
     core.playback.play().get()
     core.playback.seek(20000).get()
@@ -912,7 +930,7 @@ def test_seek_skips_to_next_track_if_new_position_gt_track_length(
 
 def test_set_position_is_ignored_if_can_seek_is_false(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     player.get_CanSeek = lambda *_: False
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
@@ -934,7 +952,7 @@ def test_set_position_is_ignored_if_can_seek_is_false(
 
 def test_set_position_sets_the_current_track_position_in_microsecs(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
 
@@ -957,7 +975,7 @@ def test_set_position_sets_the_current_track_position_in_microsecs(
 
 def test_set_position_does_nothing_if_the_position_is_negative(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
     core.playback.seek(20000)
@@ -983,7 +1001,7 @@ def test_set_position_does_nothing_if_the_position_is_negative(
 
 def test_set_position_does_nothing_if_position_is_gt_track_length(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
     core.playback.seek(20000)
@@ -1009,7 +1027,7 @@ def test_set_position_does_nothing_if_position_is_gt_track_length(
 
 def test_set_position_is_noop_if_track_id_isnt_current_track(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
-):
+) -> None:
     add_to_tracklist(Track(uri="dummy:a", length=40000))
     core.playback.play().get()
     core.playback.seek(20000)
@@ -1035,7 +1053,7 @@ def test_set_position_is_noop_if_track_id_isnt_current_track(
 
 def test_open_uri_is_ignored_if_can_control_is_false(
     backend: BackendProxy, core: CoreProxy, player: Player
-):
+) -> None:
     player._CanControl = False
     backend.library.dummy_library = [Track(uri="dummy:/test/uri")]
 
@@ -1046,7 +1064,7 @@ def test_open_uri_is_ignored_if_can_control_is_false(
 
 def test_open_uri_ignores_uris_with_unknown_uri_scheme(
     backend: BackendProxy, core: CoreProxy, player: Player
-):
+) -> None:
     assert core.get_uri_schemes().get() == ["dummy"]
     backend.library.dummy_library = [Track(uri="notdummy:/test/uri")]
 
@@ -1057,7 +1075,7 @@ def test_open_uri_ignores_uris_with_unknown_uri_scheme(
 
 def test_open_uri_adds_uri_to_tracklist(
     backend: BackendProxy, core: CoreProxy, player: Player
-):
+) -> None:
     backend.library.dummy_library = [Track(uri="dummy:/test/uri")]
 
     player.OpenUri("dummy:/test/uri")
@@ -1071,7 +1089,7 @@ def test_open_uri_starts_playback_of_new_track_if_stopped(
     backend: BackendProxy,
     core: CoreProxy,
     player: Player,
-):
+) -> None:
     backend.library.dummy_library = [Track(uri="dummy:/test/uri")]
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     assert core.playback.get_state().get() == STOPPED
@@ -1087,7 +1105,7 @@ def test_open_uri_starts_playback_of_new_track_if_paused(
     backend: BackendProxy,
     core: CoreProxy,
     player: Player,
-):
+) -> None:
     backend.library.dummy_library = [Track(uri="dummy:/test/uri")]
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
@@ -1106,7 +1124,7 @@ def test_open_uri_starts_playback_of_new_track_if_playing(
     backend: BackendProxy,
     core: CoreProxy,
     player: Player,
-):
+) -> None:
     backend.library.dummy_library = [Track(uri="dummy:/test/uri")]
     add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
     core.playback.play().get()
