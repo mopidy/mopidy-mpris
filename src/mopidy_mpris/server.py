@@ -28,7 +28,7 @@ class Server:
         self._publication_token = None
 
     def publish(self) -> None:
-        bus_type = self.config["mpris"]["bus_type"]  # pyright: ignore[reportGeneralTypeIssues]
+        bus_type = self.config["mpris"]["bus_type"]
         logger.debug("Connecting to D-Bus %s bus...", bus_type)
 
         bus = pydbus.SystemBus() if bus_type == "system" else pydbus.SessionBus()

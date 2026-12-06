@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from gi.repository import GLib  # pyright: ignore[reportMissingModuleSource]
+from gi.repository import GLib
 from mopidy.models import Album, Artist, Image, Track
 from mopidy.types import PlaybackState
 
