@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class MprisFrontend(pykka.ThreadingActor, CoreListener):
-    @override
     def __init__(self, config: Config, core: CoreProxy) -> None:
         super().__init__()
         self.config = config
@@ -102,7 +101,7 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
         if playlist.uri is None:
             return
         playlist_id = get_playlist_id(playlist.uri)
-        self.mpris.playlists.PlaylistChanged(playlist_id, playlist.name, "")  # pyright: ignore[reportCallIssue]
+        self.mpris.playlists.PlaylistChanged(playlist_id, playlist.name, "")
 
     @override
     def playlist_deleted(self, uri: Uri) -> None:
@@ -131,7 +130,7 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
     def seeked(self, time_position: DurationMs) -> None:
         assert self.mpris
         time_position_in_microseconds = time_position * 1000
-        self.mpris.player.Seeked(time_position_in_microseconds)  # pyright: ignore[reportCallIssue]
+        self.mpris.player.Seeked(time_position_in_microseconds)
 
     @override
     def stream_title_changed(self, title: str) -> None:
@@ -143,7 +142,7 @@ def _emit_properties_changed(
     interface: Interface, changed_properties: list[str]
 ) -> None:
     props_with_new_values = [(p, getattr(interface, p)) for p in changed_properties]
-    interface.PropertiesChanged(  # pyright: ignore[reportCallIssue]
+    interface.PropertiesChanged(
         interface.INTERFACE,
         dict(props_with_new_values),
         [],

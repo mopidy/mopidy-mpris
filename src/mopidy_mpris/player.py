@@ -8,7 +8,7 @@ https://specifications.freedesktop.org/mpris/latest/Player_Interface.html
 import logging
 from typing import Literal
 
-from gi.repository.GLib import (  # pyright: ignore[reportMissingImports, reportMissingModuleSource]
+from gi.repository.GLib import (
     Variant,
 )
 from mopidy.models import Track
