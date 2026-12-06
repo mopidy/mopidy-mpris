@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 
 class MprisFrontend(pykka.ThreadingActor, CoreListener):
-    @override
     def __init__(self, config: Config, core: CoreProxy) -> None:
         super().__init__()
         self.config = config
