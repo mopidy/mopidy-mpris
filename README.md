@@ -258,7 +258,7 @@ The setup process is approximately as follows:
     for example the Android app BubbleUPnP.
 
 Alternatively, [upmpdcli combined with
-Mopidy-MPD](https://docs.mopidy.com/en/latest/clients/upnp/) serves the same
+Mopidy-MPD](https://docs.mopidy.com/stable/guides/upnp/#mopidy-mpd-and-upmpdcli) serves the same
 purpose as this setup.
 
 
