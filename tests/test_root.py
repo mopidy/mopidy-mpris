@@ -7,13 +7,12 @@ import pytest
 from mopidy_mpris.root import Root
 
 if TYPE_CHECKING:
-    from mopidy.config import Config
-    from mopidy.core import CoreProxy
+    from mopidy.testing import DummyServer
 
 
 @pytest.fixture
-def root(config: Config, core: CoreProxy) -> Root:
-    return Root(config, core)
+def root(server: DummyServer) -> Root:
+    return Root(server.config, server.core)
 
 
 def test_fullscreen_returns_false(root: Root) -> None:
@@ -54,7 +53,7 @@ def test_identify_is_mopidy(root: Root) -> None:
     assert root.Identity == "Mopidy"
 
 
-def test_desktop_entry_is_blank(root: Root, config: Config) -> None:
+def test_desktop_entry_is_blank(root: Root) -> None:
     assert root.DesktopEntry == ""
 
 
