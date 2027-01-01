@@ -825,6 +825,19 @@ def test_play_when_stopped_starts_playback(
     assert core.playback.get_state().get() == PLAYING
 
 
+def test_play_when_playing_has_no_effect(
+    add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
+) -> None:
+    add_to_tracklist(Track(uri="dummy:a", length=40000))
+    core.playback.play().get()
+    core.playback.seek(20000).get()
+
+    player.Play()
+
+    assert core.playback.get_state().get() == PLAYING
+    assert core.playback.get_time_position().get() == 20000
+
+
 def test_play_after_pause_resumes_from_same_position(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
 ) -> None:

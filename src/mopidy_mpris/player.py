@@ -116,7 +116,7 @@ class Player(Interface):
         state = self.core.playback.get_state().get()
         if state == PlaybackState.PAUSED:
             self.core.playback.resume().get()
-        else:
+        elif state == PlaybackState.STOPPED:
             self.core.playback.play().get()
 
     def Seek(self, offset: int) -> None:
