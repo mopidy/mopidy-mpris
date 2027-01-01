@@ -54,18 +54,17 @@ The following clients have been tested with Mopidy-MPRIS.
 
 ### GNOME Shell builtin
 
-- State: Not working
+- State: Working
 - Tested versions:
-    - Ubuntu 18.10,
-    - GNOME Shell 3.30.1-2ubuntu1,
-    - Mopidy-MPRIS 2.0.0
+    - Debian testing,
+    - GNOME Shell 51.0,
+    - Mopidy-MPRIS 4.1.0
 
-GNOME Shell, which is the default desktop on Ubuntu 18.04 onwards, has a
-builtin MPRIS client. This client seems to work well with Spotify's player,
-but Mopidy-MPRIS does not show up here.
+GNOME Shell has a builtin MPRIS client. To see the media controls, click the
+clock in the top bar. Mopidy shows there when the tracklist has tracks.
 
-If you have any tips on what's missing to get this working, please open an
-issue.
+This requires Mopidy-MPRIS 4.1.0 or newer. With older versions, Mopidy does not
+show if the tracklist is empty when Mopidy starts.
 
 ### gnome-shell-extensions-mediaplayer
 
@@ -93,12 +92,10 @@ in v2.0, this extension works very well with Mopidy.
   https://github.com/JasonLG1979/gnome-shell-extensions-mpris-indicator-button/
 
 gnome-shell-extensions-mpris-indicator-button is a minimalistic version of
-gnome-shell-extensions-mediaplayer. It works with Mopidy-MPRIS, with the
-exception of the play/pause button not changing state when Mopidy starts
-playing.
+gnome-shell-extensions-mediaplayer. It works with Mopidy-MPRIS.
 
-If you have any tips on what's missing to get the play/pause button display
-correctly, please open an issue.
+With versions older than Mopidy-MPRIS 4.1.0, the play/pause button does not
+always change state when Mopidy starts playing.
 
 ### Ubuntu Sound Menu
 
