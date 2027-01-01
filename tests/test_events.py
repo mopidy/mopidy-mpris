@@ -131,9 +131,10 @@ def test_playback_state_changed_changes_playback_properties(
     )
 
 
-def test_tracklist_changed_event_changes_available_actions(
+def test_tracklist_changed_event_changes_metadata_and_available_actions(
     frontend: MprisFrontend,
 ) -> None:
+    frontend.mpris.player.Metadata = {}
     frontend.mpris.player.CanGoNext = False
     frontend.mpris.player.CanGoPrevious = False
     frontend.mpris.player.CanPlay = True
@@ -142,7 +143,12 @@ def test_tracklist_changed_event_changes_available_actions(
 
     frontend.mpris.player.PropertiesChanged.assert_called_with(
         player.Player.INTERFACE,
-        {"CanGoNext": False, "CanGoPrevious": False, "CanPlay": True},
+        {
+            "Metadata": {},
+            "CanGoNext": False,
+            "CanGoPrevious": False,
+            "CanPlay": True,
+        },
         [],
     )
 

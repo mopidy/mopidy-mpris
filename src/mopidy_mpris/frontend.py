@@ -119,7 +119,7 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
         assert self.mpris
         _emit_properties_changed(
             self.mpris.player,
-            ["CanGoNext", "CanGoPrevious", "CanPlay"],
+            ["Metadata", "CanGoNext", "CanGoPrevious", "CanPlay"],
         )
 
     @override
