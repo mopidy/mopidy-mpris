@@ -117,9 +117,25 @@ open an issue to share your results.
 
 ### Running as a service
 
-If you have input on how to best configure Mopidy-MPRIS when Mopidy is
-running as a service, please add a comment to
-[issue #15](https://github.com/mopidy/mopidy-mpris/issues/15).
+By default, Mopidy-MPRIS connects to the D-Bus session bus. A session bus
+belongs to a logged in user. When Mopidy runs as a system service, it runs as
+the `mopidy` user, which usually has no session bus. Mopidy then logs this
+warning, and continues without MPRIS:
+
+```
+MPRIS frontend setup failed (g-io-error-quark:
+Cannot autolaunch D-Bus without X11 $DISPLAY (0))
+```
+
+You have these options:
+
+- To control Mopidy from your desktop, for example with media keys, run `mopidy`
+  as your own user in your desktop session, and not as a system service.
+
+- To control Mopidy on a server, use the system bus, as the next section
+  explains. Few MPRIS clients support this.
+
+- If you do not use MPRIS, set `mpris/enabled` to `false` to remove the warning.
 
 ### MPRIS on the system bus
 
