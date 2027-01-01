@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 from gi.repository import GLib
 from mopidy.models import Album, Artist, Image, Track
-from mopidy.types import PlaybackState, Uri
+from mopidy.types import DurationMs, PlaybackState, Uri
 
 from mopidy_mpris.player import Player
 from tests import add_to_tracklist
@@ -617,17 +617,21 @@ def test_previous_when_playing_skips_to_prev_track_and_keep_playing(
     assert server.core.playback.get_state().get() == PLAYING
 
 
-def test_previous_when_at_start_of_list_should_stop_playback(
+def test_previous_when_at_start_of_list_restarts_the_track(
     server: DummyServer, player: Player
 ) -> None:
-    add_to_tracklist(server, Track(uri="dummy:a"), Track(uri="dummy:b"))
+    add_to_tracklist(server, Track(uri="dummy:a", length=40000), Track(uri="dummy:b"))
     server.core.playback.play().get()
     assert server.core.playback.get_current_track().get().uri == "dummy:a"
     assert server.core.playback.get_state().get() == PLAYING
 
+    server.core.playback.seek(DurationMs(1000)).get()
+
     player.Previous()
 
-    assert server.core.playback.get_state().get() == STOPPED
+    assert server.core.playback.get_state().get() == PLAYING
+    assert server.core.playback.get_current_track().get().uri == "dummy:a"
+    assert server.core.playback.get_time_position().get() == 0
 
 
 def test_previous_when_paused_skips_to_previous_track_and_pause(
