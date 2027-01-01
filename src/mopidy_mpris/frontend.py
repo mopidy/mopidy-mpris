@@ -101,7 +101,7 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
         if playlist.uri is None:
             return
         playlist_id = get_playlist_id(playlist.uri)
-        self.mpris.playlists.PlaylistChanged((playlist_id, playlist.name, ""))
+        self.mpris.playlists.PlaylistChanged((playlist_id, playlist.name or "", ""))
 
     @override
     def playlist_deleted(self, uri: Uri) -> None:

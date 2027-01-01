@@ -141,6 +141,16 @@ def test_playlist_changed_signal_has_one_struct_argument(
     assert parameters.get_type_string() == "((oss))"
 
 
+def test_playlist_changed_event_without_name_uses_empty_string(
+    frontend: MprisFrontend,
+) -> None:
+    frontend.playlist_changed(playlist=Playlist(uri="dummy:foo"))
+
+    frontend.mpris.playlists.PlaylistChanged.assert_called_with(
+        ("/com/mopidy/playlist/MR2W23LZHJTG63Y_", "", "")
+    )
+
+
 def test_playlist_deleted_event_changes_playlist_count(frontend: MprisFrontend) -> None:
     frontend.mpris.playlists.PlaylistCount = 17
 
