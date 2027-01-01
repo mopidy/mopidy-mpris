@@ -1,8 +1,10 @@
 from unittest import mock
 
 import pytest
+from gi.repository import Gio
 from mopidy.models import Playlist, TlTrack, Track
 from mopidy.types import DurationMs, PlaybackState, TracklistId, Uri
+from pydbus.registration import ObjectWrapper
 
 from mopidy_mpris import player, playlists, root, server
 from mopidy_mpris.frontend import MprisFrontend
@@ -120,7 +122,32 @@ def test_playlist_changed_event_causes_mpris_playlist_changed_event(
     frontend.playlist_changed(playlist=playlist)
 
     frontend.mpris.playlists.PlaylistChanged.assert_called_with(
-        "/com/mopidy/playlist/MR2W23LZHJTG63Y_", "foo", ""
+        ("/com/mopidy/playlist/MR2W23LZHJTG63Y_", "foo", "")
+    )
+
+
+def test_playlist_changed_signal_has_one_struct_argument(
+    frontend: MprisFrontend,
+) -> None:
+    frontend.mpris.playlists = playlists.Playlists(config=None, core=None)
+    node_info = Gio.DBusNodeInfo.new_for_xml(playlists.Playlists.__doc__)
+    wrapper = ObjectWrapper(frontend.mpris.playlists, node_info.interfaces)
+    on_signal = mock.Mock()
+    wrapper.SignalEmitted.connect(on_signal)
+
+    frontend.playlist_changed(playlist=Playlist(uri="dummy:foo", name="foo"))
+
+    _interface, _signal, parameters = on_signal.call_args.args
+    assert parameters.get_type_string() == "((oss))"
+
+
+def test_playlist_changed_event_without_name_uses_empty_string(
+    frontend: MprisFrontend,
+) -> None:
+    frontend.playlist_changed(playlist=Playlist(uri="dummy:foo"))
+
+    frontend.mpris.playlists.PlaylistChanged.assert_called_with(
+        ("/com/mopidy/playlist/MR2W23LZHJTG63Y_", "", "")
     )
 
 
