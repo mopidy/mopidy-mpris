@@ -320,18 +320,16 @@ class Player(Interface):
         self.log_trace("Getting %s.CanGoNext", self.INTERFACE)
         if not self.CanControl:
             return False
-        current_tlid = self.core.playback.get_current_tlid().get()
-        next_tlid = self.core.tracklist.get_next_tlid().get()
-        return next_tlid != current_tlid
+        # Core changes track only from a current track.
+        return self.core.playback.get_current_tlid().get() is not None
 
     @property
     def CanGoPrevious(self) -> bool:
         self.log_trace("Getting %s.CanGoPrevious", self.INTERFACE)
         if not self.CanControl:
             return False
-        current_tlid = self.core.playback.get_current_tlid().get()
-        previous_tlid = self.core.tracklist.get_previous_tlid().get()
-        return previous_tlid != current_tlid
+        # Core changes track only from a current track.
+        return self.core.playback.get_current_tlid().get() is not None
 
     @property
     def CanPlay(self) -> bool:

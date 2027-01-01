@@ -370,13 +370,34 @@ def test_can_go_next_is_true_if_can_control_and_other_next_track(
     assert player.CanGoNext
 
 
-def test_can_go_next_is_false_if_next_track_is_the_same(
+def test_can_go_next_is_true_if_last_track(
+    add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
+) -> None:
+    player._CanControl = True
+    add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
+    core.playback.play().get()
+    core.playback.next().get()
+
+    assert player.CanGoNext
+
+
+def test_can_go_next_is_true_if_next_track_is_the_same(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
 ) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"))
     core.tracklist.set_repeat(True)
     core.playback.play().get()
+
+    assert player.CanGoNext
+
+
+def test_can_go_next_is_false_if_no_current_track(
+    add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
+) -> None:
+    player._CanControl = True
+    add_to_tracklist(Track(uri="dummy:a"))
+    assert core.playback.get_current_track().get() is None
 
     assert not player.CanGoNext
 
@@ -402,13 +423,33 @@ def test_can_go_previous_is_true_if_can_control_and_previous_track(
     assert player.CanGoPrevious
 
 
-def test_can_go_previous_is_false_if_previous_track_is_the_same(
+def test_can_go_previous_is_true_if_first_track(
+    add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
+) -> None:
+    player._CanControl = True
+    add_to_tracklist(Track(uri="dummy:a"), Track(uri="dummy:b"))
+    core.playback.play().get()
+
+    assert player.CanGoPrevious
+
+
+def test_can_go_previous_is_true_if_previous_track_is_the_same(
     add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
 ) -> None:
     player._CanControl = True
     add_to_tracklist(Track(uri="dummy:a"))
     core.tracklist.set_repeat(True)
     core.playback.play().get()
+
+    assert player.CanGoPrevious
+
+
+def test_can_go_previous_is_false_if_no_current_track(
+    add_to_tracklist: AddToTracklist, core: CoreProxy, player: Player
+) -> None:
+    player._CanControl = True
+    add_to_tracklist(Track(uri="dummy:a"))
+    assert core.playback.get_current_track().get() is None
 
     assert not player.CanGoPrevious
 
