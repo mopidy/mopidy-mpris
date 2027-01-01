@@ -66,7 +66,16 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
     @override
     def track_playback_started(self, tl_track: TlTrack) -> None:
         assert self.mpris
-        _emit_properties_changed(self.mpris.player, ["PlaybackStatus", "Metadata"])
+        _emit_properties_changed(
+            self.mpris.player,
+            [
+                "PlaybackStatus",
+                "Metadata",
+                "CanGoNext",
+                "CanGoPrevious",
+                "CanPlay",
+            ],
+        )
 
     @override
     def track_playback_ended(
@@ -75,7 +84,16 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
         time_position: DurationMs,
     ) -> None:
         assert self.mpris
-        _emit_properties_changed(self.mpris.player, ["PlaybackStatus", "Metadata"])
+        _emit_properties_changed(
+            self.mpris.player,
+            [
+                "PlaybackStatus",
+                "Metadata",
+                "CanGoNext",
+                "CanGoPrevious",
+                "CanPlay",
+            ],
+        )
 
     @override
     def playback_state_changed(
@@ -84,11 +102,25 @@ class MprisFrontend(pykka.ThreadingActor, CoreListener):
         new_state: PlaybackState,
     ) -> None:
         assert self.mpris
-        _emit_properties_changed(self.mpris.player, ["PlaybackStatus", "Metadata"])
+        _emit_properties_changed(
+            self.mpris.player,
+            [
+                "PlaybackStatus",
+                "Metadata",
+                "CanGoNext",
+                "CanGoPrevious",
+                "CanPlay",
+            ],
+        )
 
     @override
     def tracklist_changed(self) -> None:
-        pass  # TODO: Implement if adding tracklist support
+        # TODO: Emit TrackList signals if adding tracklist support
+        assert self.mpris
+        _emit_properties_changed(
+            self.mpris.player,
+            ["CanGoNext", "CanGoPrevious", "CanPlay"],
+        )
 
     @override
     def playlists_loaded(self) -> None:

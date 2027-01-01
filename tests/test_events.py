@@ -54,11 +54,14 @@ def test_track_playback_resumed_event_changes_playback_status(
     )
 
 
-def test_track_playback_started_changes_playback_status_and_metadata(
+def test_track_playback_started_changes_playback_properties(
     frontend: MprisFrontend,
 ) -> None:
     frontend.mpris.player.Metadata = "..."
     frontend.mpris.player.PlaybackStatus = "Playing"
+    frontend.mpris.player.CanGoNext = True
+    frontend.mpris.player.CanGoPrevious = True
+    frontend.mpris.player.CanPlay = True
 
     frontend.track_playback_started(
         tl_track=TlTrack(tlid=TracklistId(1), track=Track(uri=Uri("test:foo")))
@@ -66,16 +69,25 @@ def test_track_playback_started_changes_playback_status_and_metadata(
 
     frontend.mpris.player.PropertiesChanged.assert_called_with(
         player.Player.INTERFACE,
-        {"Metadata": "...", "PlaybackStatus": "Playing"},
+        {
+            "PlaybackStatus": "Playing",
+            "Metadata": "...",
+            "CanGoNext": True,
+            "CanGoPrevious": True,
+            "CanPlay": True,
+        },
         [],
     )
 
 
-def test_track_playback_ended_changes_playback_status_and_metadata(
+def test_track_playback_ended_changes_playback_properties(
     frontend: MprisFrontend,
 ) -> None:
     frontend.mpris.player.Metadata = "..."
     frontend.mpris.player.PlaybackStatus = "Stopped"
+    frontend.mpris.player.CanGoNext = True
+    frontend.mpris.player.CanGoPrevious = True
+    frontend.mpris.player.CanPlay = True
 
     frontend.track_playback_ended(
         tl_track=TlTrack(tlid=TracklistId(1), track=Track(uri=Uri("test:foo"))),
@@ -84,22 +96,53 @@ def test_track_playback_ended_changes_playback_status_and_metadata(
 
     frontend.mpris.player.PropertiesChanged.assert_called_with(
         player.Player.INTERFACE,
-        {"Metadata": "...", "PlaybackStatus": "Stopped"},
+        {
+            "PlaybackStatus": "Stopped",
+            "Metadata": "...",
+            "CanGoNext": True,
+            "CanGoPrevious": True,
+            "CanPlay": True,
+        },
         [],
     )
 
 
-def test_playback_state_changed_changes_playback_status_and_metadata(
+def test_playback_state_changed_changes_playback_properties(
     frontend: MprisFrontend,
 ) -> None:
     frontend.mpris.player.Metadata = "..."
     frontend.mpris.player.PlaybackStatus = "Stopped"
+    frontend.mpris.player.CanGoNext = True
+    frontend.mpris.player.CanGoPrevious = True
+    frontend.mpris.player.CanPlay = True
 
     frontend.playback_state_changed(PlaybackState.PLAYING, PlaybackState.STOPPED)
 
     frontend.mpris.player.PropertiesChanged.assert_called_with(
         player.Player.INTERFACE,
-        {"Metadata": "...", "PlaybackStatus": "Stopped"},
+        {
+            "PlaybackStatus": "Stopped",
+            "Metadata": "...",
+            "CanGoNext": True,
+            "CanGoPrevious": True,
+            "CanPlay": True,
+        },
+        [],
+    )
+
+
+def test_tracklist_changed_event_changes_available_actions(
+    frontend: MprisFrontend,
+) -> None:
+    frontend.mpris.player.CanGoNext = False
+    frontend.mpris.player.CanGoPrevious = False
+    frontend.mpris.player.CanPlay = True
+
+    frontend.tracklist_changed()
+
+    frontend.mpris.player.PropertiesChanged.assert_called_with(
+        player.Player.INTERFACE,
+        {"CanGoNext": False, "CanGoPrevious": False, "CanPlay": True},
         [],
     )
 
