@@ -1,16 +1,12 @@
 import pathlib
-from importlib.metadata import version
 
 from mopidy import config, exceptions, ext
 from mopidy.config import ConfigSchema
-
-__version__ = version("mopidy-mpris")
 
 
 class Extension(ext.Extension):
     dist_name = "mopidy-mpris"
     ext_name = "mpris"
-    version = __version__
 
     def get_default_config(self) -> str:
         return config.read(pathlib.Path(__file__).parent / "ext.conf")
