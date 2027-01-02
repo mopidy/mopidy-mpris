@@ -14,7 +14,7 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "mopidy >= 4.0.0",
+    "mopidy >= 4.1.0",
     "pydbus >= 0.6.0",
     "pygobject >= 3.50",
     "pykka >= 4.1",
@@ -87,9 +87,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/dummy_*.py" = [
-    "ANN", # flake8-annotations
-]
 "tests/*" = [
     "ARG",     # flake8-unused-arguments
     "D",       # pydocstyle

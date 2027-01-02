@@ -1,7 +1,13 @@
-from typing import Protocol
+from __future__ import annotations
 
-from mopidy.models import TlTrack, Track
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from mopidy.models import Track
+    from mopidy.testing import DummyServer
 
 
-class AddToTracklist(Protocol):
-    def __call__(self, *tracks: Track) -> list[TlTrack]: ...
+def add_to_tracklist(server: DummyServer, *tracks: Track) -> None:
+    """Put tracks in the dummy library, and add them to the tracklist by URI."""
+    server.backend.add_tracks(*tracks).get()
+    server.core.tracklist.add(uris=[track.uri for track in tracks]).get()
